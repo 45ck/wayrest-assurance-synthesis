@@ -10,6 +10,9 @@ gate='conformance/python/verify_frontier_v03.sh'
 fixture='fixtures/science-compiler/frontier-v0.3.json'
 fixture_schema='schemas/science-frontier-fixture-v0.3.schema.json'
 result_schema='schemas/science-frontier-result-v0.3.schema.json'
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+binding_file="$work/binding"
 
 semantic_paths=(
   "$oracle"
@@ -34,7 +37,7 @@ for path in "${release_scope[@]}" "$go_workflow"; do
   test -f "$path"
 done
 
-readarray -t binding < <(python3 - "$receipt" <<'PY'
+python3 - "$receipt" >"$binding_file" <<'PY'
 import json
 import pathlib
 import re
@@ -100,8 +103,9 @@ print(hashes['fixtureSha256'])
 print(hashes['fixtureSchemaSha256'])
 print(hashes['resultSchemaSha256'])
 PY
-)
 
+mapfile -t binding < "$binding_file"
+test "${#binding[@]}" -eq 7
 source_revision=${binding[0]}
 expected_tree=${binding[1]}
 authority=${binding[2]}
