@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wayrest.example/schemas/science-frontier-result-v0.3.schema.json",
+  "title": "Science Compiler public frontier result v0.3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile",
+    "fixtureVersion",
+    "fixtureSha256",
+    "authority",
+    "caseCount",
+    "results",
+    "status",
+    "limits"
+  ],
+  "properties": {
+    "profile": {"const": "science-compiler-public-frontier-v0.3"},
+    "fixtureVersion": {"const": "0.3"},
+    "fixtureSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "authority": {"const": "RESEARCH_ONLY"},
+    "caseCount": {"const": 7},
+    "results": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "profile", "status", "observed"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "profile": {
+            "enum": [
+              "INTERVAL_MDP",
+              "POMDP",
+              "ADAPTIVE_EXPERIMENT",
+              "CONFORMAL",
+              "HYBRID_ENVELOPE",
+              "MECHANISM",
+              "PROVENANCE_TRANSFER"
+            ]
+          },
+          "status": {"const": "PASS"},
+          "observed": {"type": "object", "minProperties": 1}
+        }
+      }
+    },
+    "status": {"const": "PASS"},
+    "limits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    }
+  }
+}
