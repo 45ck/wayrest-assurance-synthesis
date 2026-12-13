@@ -20,11 +20,11 @@ type MdpShieldFixture struct {
 }
 
 type MdpFixtureModel struct {
-	ID            string                 `json:"id"`
-	States        []string               `json:"states"`
-	InitialState  string                 `json:"initialState"`
-	UnsafeStates  []string               `json:"unsafeStates"`
-	Transitions   []MdpFixtureTransition `json:"transitions"`
+	ID           string                 `json:"id"`
+	States       []string               `json:"states"`
+	InitialState string                 `json:"initialState"`
+	UnsafeStates []string               `json:"unsafeStates"`
+	Transitions  []MdpFixtureTransition `json:"transitions"`
 }
 
 type MdpFixtureTransition struct {
@@ -43,11 +43,11 @@ type MdpFixtureRequest struct {
 }
 
 type MdpFixtureExpectedResult struct {
-	Status                    string       `json:"status"`
-	ImmediateOnlyMutantRisk   RationalJSON `json:"immediateOnlyMutantRisk"`
-	ProposedRisk              RationalJSON `json:"proposedRisk"`
-	FallbackAction            string       `json:"fallbackAction"`
-	FallbackRisk              RationalJSON `json:"fallbackRisk"`
+	Status                  string       `json:"status"`
+	ImmediateOnlyMutantRisk RationalJSON `json:"immediateOnlyMutantRisk"`
+	ProposedRisk            RationalJSON `json:"proposedRisk"`
+	FallbackAction          string       `json:"fallbackAction"`
+	FallbackRisk            RationalJSON `json:"fallbackRisk"`
 }
 
 // MdpShieldReport is the executable public v0.2 result.
@@ -152,11 +152,11 @@ func VerifyMdpShieldFixture(path string) (MdpShieldReport, error) {
 
 	report := MdpShieldReport{
 		ImmediateOnlyMutantRisk: mutantRisk,
-		ProposedAction: fixture.Request.ProposedAction,
-		ProposedRisk: proposedRisk,
-		Threshold: threshold,
-		Horizon: fixture.Request.Horizon,
-		ContinuationAssumption: fixture.Request.ContinuationAssumption,
+		ProposedAction:          fixture.Request.ProposedAction,
+		ProposedRisk:            proposedRisk,
+		Threshold:               threshold,
+		Horizon:                 fixture.Request.Horizon,
+		ContinuationAssumption:  fixture.Request.ContinuationAssumption,
 	}
 
 	if proposedRisk.Cmp(threshold) <= 0 {
@@ -295,12 +295,12 @@ func compileMdpModel(model MdpFixtureModel) (*mdpCompiledModel, error) {
 	}
 
 	return &mdpCompiledModel{
-		id: model.ID,
-		states: append([]string(nil), model.States...),
-		stateIndex: stateIndex,
-		initial: initial,
-		unsafe: unsafe,
-		actions: actions,
+		id:          model.ID,
+		states:      append([]string(nil), model.States...),
+		stateIndex:  stateIndex,
+		initial:     initial,
+		unsafe:      unsafe,
+		actions:     actions,
 		transitions: transitions,
 	}, nil
 }

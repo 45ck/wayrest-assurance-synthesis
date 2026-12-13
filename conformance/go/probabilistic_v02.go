@@ -69,13 +69,13 @@ func validateProbability(value *big.Rat, allowZero bool) error {
 
 // ProbabilisticFixture is the SCP-TD v0.2 public fixture.
 type ProbabilisticFixture struct {
-	FixtureVersion string                    `json:"fixtureVersion"`
-	Profile        string                    `json:"profile"`
-	Purpose        string                    `json:"purpose"`
-	Alphabet       []string                  `json:"alphabet"`
-	LeftModel      ProbabilisticFixtureModel `json:"leftModel"`
-	RightModel     ProbabilisticFixtureModel `json:"rightModel"`
-	Search         ProbabilisticFixtureSearch `json:"search"`
+	FixtureVersion string                       `json:"fixtureVersion"`
+	Profile        string                       `json:"profile"`
+	Purpose        string                       `json:"purpose"`
+	Alphabet       []string                     `json:"alphabet"`
+	LeftModel      ProbabilisticFixtureModel    `json:"leftModel"`
+	RightModel     ProbabilisticFixtureModel    `json:"rightModel"`
+	Search         ProbabilisticFixtureSearch   `json:"search"`
 	Expected       ProbabilisticFixtureExpected `json:"expected"`
 }
 
@@ -115,13 +115,13 @@ type ProbabilisticReport struct {
 }
 
 type probabilisticCompiledModel struct {
-	id          string
-	states      []string
-	stateIndex  map[string]int
-	initial     int
-	alphabet    []string
+	id           string
+	states       []string
+	stateIndex   map[string]int
+	initial      int
+	alphabet     []string
 	observations []string
-	transitions map[probTransitionKey][]probBranch
+	transitions  map[probTransitionKey][]probBranch
 }
 
 type probTransitionKey struct {
@@ -311,13 +311,13 @@ func compileProbabilisticModel(model ProbabilisticFixtureModel, alphabet []strin
 	}
 
 	return &probabilisticCompiledModel{
-		id: model.ID,
-		states: append([]string(nil), model.States...),
-		stateIndex: stateIndex,
-		initial: initial,
-		alphabet: append([]string(nil), alphabet...),
+		id:           model.ID,
+		states:       append([]string(nil), model.States...),
+		stateIndex:   stateIndex,
+		initial:      initial,
+		alphabet:     append([]string(nil), alphabet...),
 		observations: observations,
-		transitions: transitions,
+		transitions:  transitions,
 	}, nil
 }
 

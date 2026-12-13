@@ -153,9 +153,9 @@ func TestV02PublicJSONDocumentsParse(t *testing.T) {
 
 func probTransition(from, input, to string, numerator, denominator int64) ProbabilisticFixtureTransition {
 	return ProbabilisticFixtureTransition{
-		From: from,
-		Input: input,
-		To: to,
+		From:        from,
+		Input:       input,
+		To:          to,
 		Probability: RationalJSON{Numerator: numerator, Denominator: denominator},
 	}
 }
@@ -201,11 +201,11 @@ func makeExhaustiveMdpFixture(code int, unsafeProbability [4]*big.Rat) MdpFixtur
 
 func mdpFixtureTransition(from, action, to string, probability *big.Rat) MdpFixtureTransition {
 	return MdpFixtureTransition{
-		From: from,
+		From:   from,
 		Action: action,
-		To: to,
+		To:     to,
 		Probability: RationalJSON{
-			Numerator: probability.Num().Int64(),
+			Numerator:   probability.Num().Int64(),
 			Denominator: probability.Denom().Int64(),
 		},
 	}
