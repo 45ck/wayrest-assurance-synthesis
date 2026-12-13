@@ -1,0 +1,33 @@
+name: Science Compiler frontier v0.3
+on:
+  pull_request:
+    paths:
+      - 'conformance/python/**'
+      - 'fixtures/science-compiler/frontier-v0.3.json'
+      - 'schemas/science-frontier-*.json'
+      - 'spec/science-compiler/*v0.3.md'
+      - '.github/workflows/science-compiler-frontier-v03.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'conformance/python/**'
+      - 'fixtures/science-compiler/frontier-v0.3.json'
+      - 'schemas/science-frontier-*.json'
+      - 'spec/science-compiler/*v0.3.md'
+      - '.github/workflows/science-compiler-frontier-v03.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: science-frontier-v03-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    runs-on: ubicloud-standard-2-ubuntu-2404
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run failure-first frontier conformance
+        run: bash conformance/python/verify_frontier_v03.sh
