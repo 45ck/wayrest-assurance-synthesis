@@ -1,0 +1,57 @@
+{
+  "fixtureVersion": "0.2",
+  "profile": "SCP-MDP",
+  "purpose": "Expose an immediate-only shield that misses a certain unsafe state two transitions later.",
+  "model": {
+    "id": "delayed-risk",
+    "states": ["start", "latent-danger", "safe", "unsafe"],
+    "initialState": "start",
+    "unsafeStates": ["unsafe"],
+    "transitions": [
+      {
+        "from": "start",
+        "action": "fast",
+        "to": "latent-danger",
+        "probability": { "numerator": 1, "denominator": 1 }
+      },
+      {
+        "from": "start",
+        "action": "safe",
+        "to": "safe",
+        "probability": { "numerator": 1, "denominator": 1 }
+      },
+      {
+        "from": "latent-danger",
+        "action": "continue",
+        "to": "unsafe",
+        "probability": { "numerator": 1, "denominator": 1 }
+      },
+      {
+        "from": "safe",
+        "action": "stay",
+        "to": "safe",
+        "probability": { "numerator": 1, "denominator": 1 }
+      },
+      {
+        "from": "unsafe",
+        "action": "stay",
+        "to": "unsafe",
+        "probability": { "numerator": 1, "denominator": 1 }
+      }
+    ]
+  },
+  "request": {
+    "state": "start",
+    "proposedAction": "fast",
+    "horizon": 2,
+    "threshold": { "numerator": 0, "denominator": 1 },
+    "continuationAssumption": "SHIELD_SELECTS_SAFEST"
+  },
+  "expected": {
+    "status": "REPLACED",
+    "immediateOnlyMutantRisk": { "numerator": 0, "denominator": 1 },
+    "proposedRisk": { "numerator": 1, "denominator": 1 },
+    "fallbackAction": "safe",
+    "fallbackRisk": { "numerator": 0, "denominator": 1 }
+  }
+}
