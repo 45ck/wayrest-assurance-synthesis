@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wayrest.example/spec/science-probabilistic-result-v0.2.schema.json",
+  "title": "Wayrest bounded probabilistic trace result v0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "profile",
+    "status",
+    "leftModelDigest",
+    "rightModelDigest",
+    "compilerDigest",
+    "threshold",
+    "maxSteps",
+    "authority"
+  ],
+  "properties": {
+    "contractVersion": { "const": "0.2" },
+    "profile": { "const": "SCP-TD" },
+    "status": {
+      "enum": ["DISTINGUISHED", "NO_WITNESS_WITHIN_BOUND"]
+    },
+    "leftModelDigest": { "$ref": "#/$defs/digest" },
+    "rightModelDigest": { "$ref": "#/$defs/digest" },
+    "compilerDigest": { "$ref": "#/$defs/digest" },
+    "threshold": { "$ref": "#/$defs/probability" },
+    "maxSteps": { "type": "integer", "minimum": 0 },
+    "authority": { "const": "RESEARCH_ONLY" },
+    "witness": { "$ref": "#/$defs/witness" },
+    "noWitness": { "$ref": "#/$defs/noWitness" },
+    "residualRisk": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "DISTINGUISHED" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["witness"],
+        "not": { "required": ["noWitness"] }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "NO_WITNESS_WITHIN_BOUND" }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["noWitness"],
+        "not": { "required": ["witness"] }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+:[A-Fa-f0-9]+$"
+    },
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator"],
+      "properties": {
+        "numerator": { "type": "integer" },
+        "denominator": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "probability": {
+      "allOf": [
+        { "$ref": "#/$defs/rational" },
+        {
+          "properties": {
+            "numerator": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "distributionEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trace", "probability"],
+      "properties": {
+        "trace": {
+          "type": "array",
+          "minItems": 1,
+          "items": true
+        },
+        "probability": { "$ref": "#/$defs/probability" }
+      }
+    },
+    "witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objective",
+        "sequence",
+        "cost",
+        "totalVariation",
+        "leftDistribution",
+        "rightDistribution"
+      ],
+      "properties": {
+        "objective": {
+          "enum": ["minimum_steps", "minimum_cost_bounded"]
+        },
+        "sequence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "cost": { "$ref": "#/$defs/rational" },
+        "totalVariation": { "$ref": "#/$defs/probability" },
+        "leftDistribution": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/distributionEntry" }
+        },
+        "rightDistribution": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/distributionEntry" }
+        },
+        "tieBreak": { "type": "string", "minLength": 1 }
+      }
+    },
+    "noWitness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkedSequences",
+        "maximumTotalVariation",
+        "maximizingSequence"
+      ],
+      "properties": {
+        "checkedSequences": { "type": "integer", "minimum": 1 },
+        "maximumTotalVariation": { "$ref": "#/$defs/probability" },
+        "maximizingSequence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

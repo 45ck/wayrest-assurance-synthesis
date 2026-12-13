@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wayrest.example/spec/science-mdp-shield-result-v0.2.schema.json",
+  "title": "Wayrest bounded MDP shield result v0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "profile",
+    "status",
+    "modelDigest",
+    "compilerDigest",
+    "state",
+    "proposedAction",
+    "proposedRisk",
+    "threshold",
+    "horizon",
+    "continuationAssumption",
+    "authority"
+  ],
+  "properties": {
+    "contractVersion": { "const": "0.2" },
+    "profile": { "const": "SCP-MDP" },
+    "status": {
+      "enum": ["ALLOWED", "REPLACED", "NO_ACTION_BELOW_THRESHOLD"]
+    },
+    "modelDigest": { "$ref": "#/$defs/digest" },
+    "compilerDigest": { "$ref": "#/$defs/digest" },
+    "state": { "type": "string", "minLength": 1 },
+    "proposedAction": { "type": "string", "minLength": 1 },
+    "proposedRisk": { "$ref": "#/$defs/probability" },
+    "threshold": { "$ref": "#/$defs/probability" },
+    "horizon": { "type": "integer", "minimum": 1 },
+    "continuationAssumption": {
+      "enum": [
+        "SHIELD_SELECTS_SAFEST",
+        "UNTRUSTED_CONTROLLER_WORST_CASE"
+      ]
+    },
+    "authority": { "const": "RESEARCH_ONLY" },
+    "fallbackAction": { "type": "string", "minLength": 1 },
+    "fallbackRisk": { "$ref": "#/$defs/probability" },
+    "minimumRiskAction": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
+      ]
+    },
+    "minimumRisk": { "$ref": "#/$defs/probability" },
+    "residualRisk": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "ALLOWED" } },
+        "required": ["status"]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["fallbackAction"] },
+            { "required": ["fallbackRisk"] },
+            { "required": ["minimumRiskAction"] },
+            { "required": ["minimumRisk"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "REPLACED" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["fallbackAction", "fallbackRisk"],
+        "not": {
+          "anyOf": [
+            { "required": ["minimumRiskAction"] },
+            { "required": ["minimumRisk"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": { "const": "NO_ACTION_BELOW_THRESHOLD" }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["minimumRiskAction", "minimumRisk"],
+        "not": {
+          "anyOf": [
+            { "required": ["fallbackAction"] },
+            { "required": ["fallbackRisk"] }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+:[A-Fa-f0-9]+$"
+    },
+    "probability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator"],
+      "properties": {
+        "numerator": { "type": "integer", "minimum": 0 },
+        "denominator": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

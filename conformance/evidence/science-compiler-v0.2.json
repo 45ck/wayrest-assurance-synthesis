@@ -1,0 +1,54 @@
+{
+  "profile": "science-compiler-public-conformance-v0.2",
+  "tested_commit": "dc567f1162fcd4efc2d655240b9a96007bb98bb9",
+  "go_version": "go version go1.27.5 linux/amd64",
+  "runner": "ubicloud-standard-2-ubuntu-2404",
+  "checks": {
+    "gofmt": "PASS",
+    "go_vet": "PASS",
+    "go_test_race": "PASS",
+    "deterministic_fixture": [
+      "status=DISTINGUISHED",
+      "sequence=advance,reveal",
+      "first_difference=2",
+      "direct_enumeration=true",
+      "mutant_false_equivalent=true",
+      "checked_pairs=3"
+    ],
+    "partial_fixture": [
+      "status=INCONCLUSIVE",
+      "sequence=probe",
+      "checked_pairs=1"
+    ],
+    "probabilistic_fixture": [
+      "status=DISTINGUISHED",
+      "sequence=probe",
+      "total_variation=1/2",
+      "checked_sequences=2"
+    ],
+    "mdp_shield_fixture": [
+      "status=REPLACED",
+      "immediate_only_mutant_risk=0",
+      "proposed=fast",
+      "proposed_risk=1",
+      "horizon=2",
+      "continuation_assumption=SHIELD_SELECTS_SAFEST",
+      "fallback=safe",
+      "fallback_risk=0"
+    ],
+    "exhaustive_mdp_models": 81,
+    "exhaustive_mdp_horizons": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "authority": "RESEARCH_ONLY",
+  "limits": [
+    "bounded software semantics only",
+    "no empirical probability calibration",
+    "no unbounded equivalence or safety",
+    "no authority to execute an intervention"
+  ]
+}
