@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "wayrest.science.public.frontier.evidence.v0.3",
+  "release": "science-compiler-public-frontier-v0.3",
+  "authority": "RESEARCH_ONLY",
+  "source": {
+    "repository": "45ck/wayrest-assurance-synthesis",
+    "branch": "research/science-compiler-frontier-v0.3",
+    "revision": "ab58a91606d6578b23ee52dc3e26abf51b65d96c",
+    "tree": "a10a5b221a5521c1d1e995b3d3c4fe1492b292c1",
+    "committedAtUtc": "2026-12-13T23:53:35Z",
+    "receiptIsSelfReferential": false,
+    "receiptPolicy": "This receipt binds the prior tested source tree. The release layer may add only this receipt, its read-only verifier and the frontier workflow invocation. No normative profile, fixture, schema or oracle semantics may differ."
+  },
+  "frontierGate": {
+    "workflowRun": 49181474779,
+    "job": 151295143707,
+    "revision": "ab58a91606d6578b23ee52dc3e26abf51b65d96c",
+    "conclusion": "SUCCESS",
+    "runner": {
+      "provider": "Ubicloud",
+      "label": "ubicloud-standard-2-ubuntu-2404",
+      "os": "Ubuntu 24.04.5 LTS",
+      "architecture": "x64",
+      "imageVersion": "20261201.1.1"
+    },
+    "tool": {
+      "python": "3.12.3",
+      "standardLibraryOnly": true
+    },
+    "negativeControl": {
+      "mutation": "interval robust maximum expectation changed from 1 to midpoint value 1/2",
+      "expectedFailure": "interval-midpoint-optimism expected maximum 1/2 but exact oracle produced 1",
+      "observed": true
+    },
+    "hashes": {
+      "oracleSha256": "04ffab959c8fd1b985b49f48dc1f5c9c1d2dfa3599bf73c65fff154588bff404",
+      "fixtureSha256": "a2e6f929db45af6f17b1b12262127a610a4be88b03db4870ea865fe880f91753",
+      "fixtureSchemaSha256": "0bfad5dd05e57cc9df7b8c1c8f9ba2a1250ef6e4c89075a599462ddbdd871a36",
+      "resultSchemaSha256": "beecfaaf393ed32052475485c98ea9aff33defb7439d777c5ad5280b5ba243b6",
+      "resultSha256": "e0a3cf68f779fb8d5e49e0d1545d40c4f1520b3b08ae4733de3e90bbda43dfa"
+    },
+    "caseCount": 7,
+    "profiles": [
+      "INTERVAL_MDP",
+      "POMDP",
+      "ADAPTIVE_EXPERIMENT",
+      "CONFORMAL",
+      "HYBRID_ENVELOPE",
+      "MECHANISM",
+      "PROVENANCE_TRANSFER"
+    ],
+    "checks": {
+      "pythonCompile": "PASS",
+      "jsonSyntax": "PASS",
+      "deterministicOutput": "PASS",
+      "fixtureSchemaSubset": "PASS",
+      "resultSchemaSubset": "PASS",
+      "allSevenProfiles": "PASS",
+      "authority": "RESEARCH_ONLY"
+    }
+  },
+  "legacyGoGate": {
+    "workflowRun": 49181474546,
+    "job": 151295142801,
+    "revision": "ab58a91606d6578b23ee52dc3e26abf51b65d96c",
+    "conclusion": "SUCCESS",
+    "runner": {
+      "provider": "Ubicloud",
+      "label": "ubicloud-standard-2-ubuntu-2404",
+      "os": "Ubuntu 24.04.5 LTS",
+      "architecture": "x64",
+      "imageVersion": "20261201.1.1"
+    },
+    "tool": {
+      "go": "1.27.5",
+      "raceDetector": true
+    },
+    "checks": {
+      "gofmt": "PASS",
+      "goVet": "PASS",
+      "goTestRace": "PASS",
+      "falseEquivalenceFixture": {
+        "status": "DISTINGUISHED",
+        "sequence": ["advance", "reveal"],
+        "firstDifference": 2,
+        "directEnumeration": true,
+        "mutantFalseEquivalent": true,
+        "checkedPairs": 3
+      },
+      "partialModelFixture": {
+        "status": "INCONCLUSIVE",
+        "sequence": ["probe"],
+        "checkedPairs": 1
+      }
+    }
+  },
+  "observedFrontierControls": {
+    "interval": {
+      "midpointMutant": "1/2",
+      "minimum": "0",
+      "maximum": "1",
+      "status": "ROBUST_BOUND"
+    },
+    "pomdp": {
+      "hiddenStateLeakMutantRisk": "0",
+      "oneStepBeliefRisk": "1/2",
+      "twoStepProbeRisk": "0",
+      "firstAction": "probe"
+    },
+    "adaptiveExperiment": {
+      "oneStageChoice": "A-immediate",
+      "oneStageLoss": "15",
+      "twoStageChoice": "B-branch",
+      "twoStageLoss": "0",
+      "leftBranch": "C-left",
+      "rightBranch": "D-right"
+    },
+    "conformal": {
+      "pooledRadius": "1",
+      "pooledCoverage": "19/20",
+      "minorityCoverage": "0",
+      "minorityConditionalRadius": "UNBOUNDED",
+      "audit": "ABSTAIN"
+    },
+    "hybridEnvelope": {
+      "reachableLower": "0",
+      "reachableUpper": "2",
+      "midpointMutant": "SAFE",
+      "envelope": "UNKNOWN"
+    },
+    "mechanism": {
+      "trainingOnlyMutant": "a-overfit",
+      "selected": "c-transfer",
+      "rejected": ["a-overfit", "b-wrong-dimension"]
+    },
+    "provenanceTransfer": {
+      "sha256Vector": "PASS",
+      "oneByteTamper": "DETECTED",
+      "sharedSemanticDigest": true,
+      "semanticDrift": "DETECTED",
+      "authority": "RESEARCH_ONLY"
+    }
+  },
+  "claimBoundary": {
+    "established": [
+      "bounded synthetic software semantics for the seven published profiles",
+      "exact rational arithmetic for the declared finite fixtures",
+      "independent standard-library Python replay",
+      "failure-first detection of the declared midpoint defect",
+      "deterministic fixture and result content hashes",
+      "compatibility with the existing deterministic and partial Go profiles"
+    ],
+    "notEstablished": [
+      "empirical probability calibration",
+      "causal validity",
+      "authentic cross-domain transfer",
+      "general nonlinear or unbounded physical fidelity",
+      "clinical safety",
+      "legal correctness",
+      "financial performance",
+      "ethical acceptability",
+      "authority to perform an experiment or execute an action"
+    ]
+  }
+}
