@@ -1,0 +1,62 @@
+{
+  "fixtureVersion": "0.1",
+  "purpose": "Require INCONCLUSIVE when one reachable intervention has no declared transition.",
+  "leftModel": {
+    "contractVersion": "0.1",
+    "id": "partial-left",
+    "version": "1",
+    "contentDigest": "UNBOUND",
+    "scope": {
+      "included": ["synthetic partial deterministic comparison"],
+      "excluded": ["real-world mechanism"]
+    },
+    "states": ["L0"],
+    "initialState": "L0",
+    "alphabet": [
+      {
+        "id": "probe",
+        "meaning": "request one additional observation",
+        "permission": "permitted",
+        "cost": {
+          "steps": { "numerator": 1, "denominator": 1 }
+        }
+      }
+    ],
+    "observations": {
+      "L0": { "status": "known", "value": "same" }
+    },
+    "transitions": []
+  },
+  "rightModel": {
+    "contractVersion": "0.1",
+    "id": "partial-right",
+    "version": "1",
+    "contentDigest": "UNBOUND",
+    "scope": {
+      "included": ["synthetic partial deterministic comparison"],
+      "excluded": ["real-world mechanism"]
+    },
+    "states": ["R0"],
+    "initialState": "R0",
+    "alphabet": [
+      {
+        "id": "probe",
+        "meaning": "request one additional observation",
+        "permission": "permitted",
+        "cost": {
+          "steps": { "numerator": 1, "denominator": 1 }
+        }
+      }
+    ],
+    "observations": {
+      "R0": { "status": "known", "value": "same" }
+    },
+    "transitions": [
+      { "from": "R0", "input": "probe", "status": "known", "to": "R0" }
+    ]
+  },
+  "expected": {
+    "status": "INCONCLUSIVE",
+    "sequence": ["probe"]
+  }
+}
