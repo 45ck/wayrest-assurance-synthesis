@@ -36,7 +36,7 @@ set -e
 cat "$work/mutant.err"
 test "$rc" -ne 0
 grep -F 'interval-midpoint-optimism' "$work/mutant.err"
-grep -F "expected '1/2'" "$work/mutant.err"
+grep -F "'maximum': '1/2'" "$work/mutant.err"
 
 echo 'FIXED: replay every public frontier v0.3 profile'
 python3 -I "$oracle" "$fixture" --output "$work/result.json" | tee "$work/result.stdout.json"
