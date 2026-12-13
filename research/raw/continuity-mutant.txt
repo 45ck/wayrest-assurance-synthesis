@@ -1,0 +1,2 @@
+run: /tmp/wayrest-continuity-mutant/continuity_test.cpp:59: void test_revocation_blocks_prepared_ticket(): Assertion `g.commit(t,12).status==CommitStatus::Denied' failed.
+negative control exit code: 134 (nonzero expected)

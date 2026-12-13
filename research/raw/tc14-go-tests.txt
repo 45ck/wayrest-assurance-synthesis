@@ -1,0 +1,2 @@
+?   	github.com/45ck/wayrest-assurance-synthesis/lint/cmd/assurancelint	[no test files]
+ok  	github.com/45ck/wayrest-assurance-synthesis/lint/internal/checker	1.049s

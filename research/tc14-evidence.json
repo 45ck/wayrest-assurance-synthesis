@@ -1,0 +1,273 @@
+{
+  "schema": "wayrest.assurance.evidence.v1",
+  "project": "WEAR-TC-14 synthetic authority boundary and lint",
+  "candidate_authority": "research_only",
+  "production_qualified": false,
+  "source": [
+    {
+      "path": "reference/resource_ledger.hpp",
+      "sha256": "2d885ddc25fb4e6f0c561a2683104bcc3e95dd13eec963e3fbf304e4fd000d1a"
+    },
+    {
+      "path": "reference/signed_resource.hpp",
+      "sha256": "5372e74846deeb8b2edc80630963deff76289f8b8a97b1a59f47255cbe589599"
+    },
+    {
+      "path": "reference/signed_resource_test.cpp",
+      "sha256": "3b3f6cb6ec9ee12f1a35e765867c2ae021e7ee71927b4919f6b61e881d4f3ca0"
+    },
+    {
+      "path": "reference/resource_ledger_test.cpp",
+      "sha256": "7e642785e86ad701e66c091bdf2e5830fca2907161f0e8f5fa9bab3f5c187a6c"
+    },
+    {
+      "path": "reference/atomic_boundary_model.cpp",
+      "sha256": "64ae84068f4c086bff0cac5d5a778731c393d52635ed6196284a7ee82ffe5875"
+    },
+    {
+      "path": "reference/modelcheck.cpp",
+      "sha256": "5307201942380417f05ca4b27630f406cff9132ef4131957a491c1d95707613f"
+    },
+    {
+      "path": "reference/AuthorityContinuity.tla",
+      "sha256": "c33a33888470a88395818cf84bb00c0e3ba471a1eaccae4fb08413dd50cb039c"
+    },
+    {
+      "path": "reference/test-negative-controls.sh",
+      "sha256": "a195582158f3d0dda04baa48110f9734bb76955a10279f0885b228e61bf390d0"
+    },
+    {
+      "path": "reference/test-all.sh",
+      "sha256": "2da537ed6b88596b63e7112c67af90831010d4280c899d1f96aabae9132cdb3f"
+    },
+    {
+      "path": "lint/local.sh",
+      "sha256": "790e3ef7472746eb8b6610740963f10fe05370987838f80f01b0f2b76032d52b"
+    },
+    {
+      "path": "lint/release.sh",
+      "sha256": "94aeda7e4d184ec4bd9ec10c2b1bfaed6c5f6daaac321e1c7da3570d66a001e7"
+    },
+    {
+      "path": "lint/controls.json",
+      "sha256": "623b91531aa59d5c3d0a2a165b4be03ae216fc65eb4ebd7104ed7708d4c0e7e7"
+    },
+    {
+      "path": "lint/internal/checker/checker.go",
+      "sha256": "202638c4126985f2cd99d75c6398c0edfa2c6636d69b1cc2923d3a07132d57ce"
+    },
+    {
+      "path": "lint/internal/checker/checker_test.go",
+      "sha256": "8c7b15ea257289394a92908ca5977bcb24ed3d185b12a2c7c2226b46ffcb8991"
+    },
+    {
+      "path": "schemas/assurance-evidence.schema.json",
+      "sha256": "1755d6c28cbd3f11c49f02132e0d8fbf1508da0cf60e7bd758129c3c449665d6"
+    }
+  ],
+  "claims": [
+    {
+      "id": "TC14-T01",
+      "kind": "test",
+      "status": "passed_local",
+      "command": "sh reference/test-all.sh",
+      "evidence": {
+        "path": "research/raw/tc14-gcc-tests.txt",
+        "sha256": "b6b73855432397e5e75caf171c9fb0909313b17e51876b76ed63bf7c2895b792"
+      },
+      "assumptions": [
+        "Linux x86_64",
+        "GCC 14.2",
+        "synthetic SQLite resource"
+      ],
+      "limitations": "Synthetic resource only; no remote action or physical effect",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-T02",
+      "kind": "test",
+      "status": "passed_local",
+      "command": "CXX=clang++ sh reference/test-{signed,durable,...}.sh",
+      "evidence": {
+        "path": "research/raw/tc14-clang-tests.txt",
+        "sha256": "1c8ee75c265e9d377c99101673dfd12abf97df34dcb7ef6cb6599908e1ba6594"
+      },
+      "assumptions": [
+        "Linux x86_64",
+        "Clang 17",
+        "no Clang mutation replay"
+      ],
+      "limitations": "Clang positive/counterexample suites only; GCC ran source mutations",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-M01",
+      "kind": "mutation",
+      "status": "passed_local",
+      "command": "sh reference/test-negative-controls.sh",
+      "evidence": {
+        "path": "research/raw/tc14-gcc-tests.txt",
+        "sha256": "b6b73855432397e5e75caf171c9fb0909313b17e51876b76ed63bf7c2895b792"
+      },
+      "assumptions": [
+        "five exact intentional source changes",
+        "compiler -UNDEBUG ensures assertions"
+      ],
+      "limitations": "Mutation coverage only for known guard removals",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-M02",
+      "kind": "model",
+      "status": "passed_local",
+      "command": "sh reference/test-atomicity.sh && sh reference/test.sh",
+      "evidence": {
+        "path": "research/raw/tc14-clang-tests.txt",
+        "sha256": "1c8ee75c265e9d377c99101673dfd12abf97df34dcb7ef6cb6599908e1ba6594"
+      },
+      "assumptions": [
+        "finite explicit abstract states",
+        "model not implementation equivalence"
+      ],
+      "limitations": "No formal TLC or verified refinement",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-S01",
+      "kind": "security",
+      "status": "counterexample",
+      "command": "g++ -I<legacy-tc12-path> audit/experiments/authority_boundaries_redteam.cpp && ./redteam",
+      "evidence": {
+        "path": "research/raw/tc14-before-fix.txt",
+        "sha256": "35b85bc4481d874dca0df7541751eef1e08dd0b7455fefe9441a52bf0d757885"
+      },
+      "assumptions": [
+        "cached pinned source 2ab90c2",
+        "research-only disposable keys and local SQLite"
+      ],
+      "limitations": "Known-bad predecessor exhibits four vulnerabilities; source not patched into a production service",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-S02",
+      "kind": "security",
+      "status": "passed_local",
+      "command": "sh reference/test-signed.sh",
+      "evidence": {
+        "path": "research/raw/tc14-after-fix.txt",
+        "sha256": "ccf1b410cc720f8154c2c2195a053ad8f438d7776390a605a216f8fdc372bc36"
+      },
+      "assumptions": [
+        "in-process independently held witness",
+        "injected clock assumed honest",
+        "ephemeral local signer and revoker keys"
+      ],
+      "limitations": "Raw Resource permits bypass; witness not durable; external time and proof roots unqualified",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-L01",
+      "kind": "tool",
+      "status": "passed_local",
+      "command": "go test -race -count=1 ./lint/...",
+      "evidence": {
+        "path": "research/raw/tc14-go-tests.txt",
+        "sha256": "dbd6aba864e7859230d29e80fce57d02a4a5d87a6208d8b5b3afb6ac36680311"
+      },
+      "assumptions": [
+        "Go 1.23.2 standard library",
+        "candidate-controlled policy"
+      ],
+      "limitations": "Does not attest log authenticity or external release",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-L02",
+      "kind": "tool",
+      "status": "passed_local",
+      "command": "g++ -fsanitize=address,undefined ... && g++ -fanalyzer ...",
+      "evidence": {
+        "path": "research/raw/tc14-static.txt",
+        "sha256": "f25210e670754e6e4990f80dfa186c42b15a6bb62a2d9bd480c275c1d5358416"
+      },
+      "assumptions": [
+        "Linux x86_64",
+        "GCC 14.2",
+        "test suite only"
+      ],
+      "limitations": "Sanitizers do not cover all execution paths, platforms or arbitrary source inputs",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-F01",
+      "kind": "formal",
+      "status": "unverified",
+      "command": "TLC_JAR=... TLC_SHA256=... sh reference/check-tla.sh",
+      "evidence": {
+        "path": "research/raw/tc14-formal-status.txt",
+        "sha256": "3332c5748ca49a0bf972e93e201ab449f5274b12873827e4f316046b0d000bd1"
+      },
+      "assumptions": [
+        "TLC jar not available/pinned in local runtime"
+      ],
+      "limitations": "TLA specification is draft; code-to-model refinement unproven",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-R01",
+      "kind": "review",
+      "status": "unverified",
+      "command": "independent WEAR-SV-01 security/research review",
+      "evidence": {
+        "path": "research/raw/tc14-unverified.txt",
+        "sha256": "be5c2ea928710ea2a47d172ea4371199a934ed8cbb4b2eab384ceda73b3e5c91"
+      },
+      "assumptions": [
+        "candidate author cannot approve themselves"
+      ],
+      "limitations": "No qualified independent reviewer or authority evidence",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-SC01",
+      "kind": "supply_chain",
+      "status": "unverified",
+      "command": "OpenSSF Scorecard + provenance verification + SBOM on isolated reviewed build",
+      "evidence": {
+        "path": "research/raw/tc14-unverified.txt",
+        "sha256": "be5c2ea928710ea2a47d172ea4371199a934ed8cbb4b2eab384ceda73b3e5c91"
+      },
+      "assumptions": [
+        "offline environment",
+        "no pin-verified provenance for toolchain"
+      ],
+      "limitations": "No SLSA level claimed; no vulnerabilities or licences independently qualified",
+      "reviewer_independently_qualified": false
+    },
+    {
+      "id": "TC14-P01",
+      "kind": "physical",
+      "status": "unverified",
+      "command": "approved external receiver/physical outcome measurement",
+      "evidence": {
+        "path": "research/raw/tc14-unverified.txt",
+        "sha256": "be5c2ea928710ea2a47d172ea4371199a934ed8cbb4b2eab384ceda73b3e5c91"
+      },
+      "assumptions": [
+        "no external fixture or approved remote action"
+      ],
+      "limitations": "Cannot claim that signed receipts establish a real-world action",
+      "reviewer_independently_qualified": false
+    }
+  ],
+  "residual_risks": [
+    "Injected time and external witness may be attacker-controlled or correlated",
+    "A raw Resource bypass exists outside SignedResource research API",
+    "SQLite+external witness updates are non-atomic, so successful SQLite effect may have UNKNOWN_EFFECT status",
+    "Storage rollback with witness loss and two independent authority replicas remain unsafe",
+    "Revoker and approver pinning is in the same stored fault domain until external root qualification",
+    "No authorised key rotation, recovery after quarantine or safe reconciliation mechanism",
+    "No physical effects or independent observations have been tested",
+    "TLC, model-to-code refinement, supply chain assurance and independent security review not run"
+  ]
+}

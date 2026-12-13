@@ -1,0 +1,10 @@
+Aborted
+EXPECTED MUTANT REJECTED: signature; exit=134; assertion=r.apply(bad)==Result::Denied
+Aborted
+EXPECTED MUTANT REJECTED: epoch; exit=134; assertion=r.apply(ticket(),11)==Result::Denied
+Aborted
+EXPECTED MUTANT REJECTED: signer-pin; exit=134; assertion=rejected
+Aborted
+EXPECTED MUTANT REJECTED: expiry; exit=134; assertion=r.apply(good)==Result::Denied
+Aborted
+EXPECTED MUTANT REJECTED: revoke; exit=134; assertion=!r.revoke(forged)

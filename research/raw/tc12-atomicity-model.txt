@@ -1,0 +1,20 @@
+PASS mode=atomic states=15 no violation under declared transitions
+COUNTEREXAMPLE: mode=external-first effect=2 receipt=0
+  init
+  begin request
+  external effect (not transactional)
+  process crash before external completion
+  begin request
+  external effect (not transactional)
+states=18
+COUNTEREXAMPLE: mode=external-last effect=0 receipt=1
+  init
+  begin request
+  commit receipt first
+  process crash before external completion
+states=9
+COUNTEREXAMPLE: mode=replicas effect=2 receipt=3
+  init
+  replica-A commits request
+  replica-B commits same request
+states=4

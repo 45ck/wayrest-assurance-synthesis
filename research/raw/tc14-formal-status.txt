@@ -1,0 +1,2 @@
+UNVERIFIED: set TLC_JAR and the independently approved TLC_SHA256 to run the official checker
+Exit code: 3 (3 = UNVERIFIED, not pass)

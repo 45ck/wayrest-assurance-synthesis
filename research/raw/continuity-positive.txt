@@ -1,0 +1,9 @@
+12/12 named tests passed; 1500 sequential synthetic commits; 32 concurrent attempts.
+PASS: no duplicate effects in 190 reachable states, 2 requests, max epoch 2, model=anchored
+VIOLATION: request effect applied more than once. Shortest trace:
+  init
+  prepare(0)
+  commit(0)
+  restore-old-local
+  commit(0)
+distinct states visited=89

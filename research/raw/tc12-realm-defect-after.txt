@@ -1,0 +1,4 @@
+20 concurrent processes: 1 applied, 19 idempotent acknowledgements
+EXPECTED COUNTEREXAMPLE: two independent authoritative replicas each applied the same request (2 effects).
+EXPECTED COUNTEREXAMPLE: rollback of the authority store allowed a duplicate effect.
+PASS: 9 named scenarios, 200 distinct durable commits, three forced process crashes

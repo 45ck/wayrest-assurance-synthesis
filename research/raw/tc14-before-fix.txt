@@ -1,0 +1,5 @@
+EXPECTED-UNSAFE TC13-CLOCK: signed expiry=100; caller supplies now=11; accepted=Applied, no independent clock consulted
+EXPECTED-UNSAFE TC13-KEY: new arbitrary public key accepted after restart with unchanged revision/epoch
+EXPECTED-UNSAFE TC13-REVOKE: role-less local revoke() succeeds with arbitrary future time, later ticket denied
+EXPECTED-UNSAFE TC13-COHERENT: modified receipt ID; inspect_integrity=true; same signed request accepted again; counter=2
+PASS: four expected research failures reproduced; NO SECURITY GUARANTEE
