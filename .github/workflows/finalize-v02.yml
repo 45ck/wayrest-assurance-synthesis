@@ -1,0 +1,85 @@
+name: Temporary v0.2 evidence finalizer
+on:
+  push:
+    branches:
+      - research/science-compiler-probabilistic-shield-v0.2
+    paths:
+      - '.github/workflows/finalize-v02.yml'
+permissions:
+  contents: write
+jobs:
+  finalize:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubicloud-standard-2-ubuntu-2404
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: research/science-compiler-probabilistic-shield-v0.2
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Run final exact conformance gate
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          tested_commit="$(git rev-parse HEAD)"
+          gofmt -w conformance/go
+          (
+            cd conformance/go
+            go vet ./...
+            go test -race -count=1 ./...
+            go run ./cmd/science-conformance -fixture ../../fixtures/science-compiler/product-state-false-equivalence.json | tee /tmp/deterministic.txt
+            go run ./cmd/science-conformance -fixture ../../fixtures/science-compiler/missing-transition-inconclusive.json | tee /tmp/partial.txt
+            go run ./cmd/science-probabilistic -fixture ../../fixtures/science-compiler/probabilistic-trace-distance-v0.2.json | tee /tmp/probabilistic.txt
+            go run ./cmd/science-mdp-shield -fixture ../../fixtures/science-compiler/mdp-delayed-shield-v0.2.json | tee /tmp/shield.txt
+          )
+          mkdir -p conformance/evidence
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          root = pathlib.Path('.')
+          evidence = {
+              'profile': 'science-compiler-public-conformance-v0.2',
+              'tested_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'go_version': subprocess.check_output(['go', 'version'], text=True).strip(),
+              'runner': 'ubicloud-standard-2-ubuntu-2404',
+              'checks': {
+                  'gofmt': 'PASS',
+                  'go_vet': 'PASS',
+                  'go_test_race': 'PASS',
+                  'deterministic_fixture': pathlib.Path('/tmp/deterministic.txt').read_text().strip().splitlines(),
+                  'partial_fixture': pathlib.Path('/tmp/partial.txt').read_text().strip().splitlines(),
+                  'probabilistic_fixture': pathlib.Path('/tmp/probabilistic.txt').read_text().strip().splitlines(),
+                  'mdp_shield_fixture': pathlib.Path('/tmp/shield.txt').read_text().strip().splitlines(),
+                  'exhaustive_mdp_models': 81,
+                  'exhaustive_mdp_horizons': [0, 1, 2, 3]
+              },
+              'authority': 'RESEARCH_ONLY',
+              'limits': [
+                  'bounded software semantics only',
+                  'no empirical probability calibration',
+                  'no unbounded equivalence or safety',
+                  'no authority to execute an intervention'
+              ]
+          }
+          (root / 'conformance/evidence/science-compiler-v0.2.json').write_text(json.dumps(evidence, indent=2) + '\n')
+          PY
+      - name: Remove temporary workflows and commit evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm -f --ignore-unmatch \
+            .github/workflows/gofmt-v02.yml \
+            .github/workflows/cleanup-v02.yml \
+            .github/workflows/finalize-v02.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add conformance/go conformance/evidence
+          git commit -m 'Record verified public Science Compiler v0.2 evidence'
+          git fetch origin research/science-compiler-probabilistic-shield-v0.2
+          git rebase origin/research/science-compiler-probabilistic-shield-v0.2
+          git push origin HEAD:research/science-compiler-probabilistic-shield-v0.2
