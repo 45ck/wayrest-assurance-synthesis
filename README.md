@@ -2,16 +2,27 @@
 
 Research into general-purpose, dependency-aware assurance: derive evidence obligations, evaluate competing explanations, optimise evidence acquisition, and independently check conclusions.
 
-This repository contains experimental models and synthetic fixtures, not production security middleware, certification or proof of real-world safety. Mathematical results are conditional on the declared semantics, fault model and trustworthy inputs. UNKNOWN and INCONSISTENT are not permission. Known evidence loss and unknown faulty testimony are distinct problems.
+**Research only.** The code is not production security middleware, a certificate issuer, or a proof of real-world safety. No external side effects are authorised.
 
-## Programme
+## Implemented reference model
 
-- Compositional assurance and provenance calculus
-- Possible-world reasoning and independent witnesses
-- Evidence-plan synthesis and optimisation
-- Independent authority, expiry, revocation and state continuity
-- Formal verification and proof-checking adapters
-- Hardware, attestation and physical outcome evidence
-- Adversarial synthetic evaluation, reproducible benchmarks and assurance economics
+- Data-defined static Boolean claims and witness/fault-domain topology.
+- Four-way possible-world classification: SUPPORTED, REFUTED, UNKNOWN, INCONSISTENT.
+- Explicit witnesses for alternative true and false worlds.
+- Exact minimum-cost evidence selection for known domain removal versus unknown faulty testimony.
+- Strict policy and observation bindings, freshness, duplicate rejection, and bounded optimisation.
+- Exhaustive small-instance comparison using an independently expressed truth-assignment and fault-mask oracle.
 
-No third-party code is included without provenance and licence review. A distribution licence has not yet been selected. Do not rely on this research for production decisions.
+Run locally from the repository root with Python 3.10 or newer:
+
+    python -B -m unittest -v test_assurance_worlds.py
+
+The initial suite has five test methods, including 240 generated topologies and exhaustive complete-report/optimal-plan comparisons within each. See [the model](research/model.md) for assumptions and a proof sketch. Code and tests use the Python standard library only.
+
+The caller must supply a separately controlled policy and clock. Witness identity, dependency inventory, observation authenticity, complete reports, physical facts and policy correctness are not established by this implementation. Inconsistent and unknown results are not permission. A work-bound result is not infeasibility.
+
+## Research roadmap
+
+See [research programme](research/roadmap.md) for the remaining mathematical, verification, operational and hardware research. Open questions are not completed capabilities.
+
+No third-party code is included without provenance and licence review. A distribution licence has not yet been selected. Do not rely on these fixtures for production decisions.
