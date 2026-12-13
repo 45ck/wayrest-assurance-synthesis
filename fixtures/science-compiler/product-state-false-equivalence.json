@@ -1,0 +1,91 @@
+{
+  "fixtureVersion": "0.1",
+  "purpose": "Expose an unsound comparator that tracks only the left model state instead of the complete product state.",
+  "leftModel": {
+    "contractVersion": "0.1",
+    "id": "fixture-left",
+    "version": "1",
+    "contentDigest": "UNBOUND",
+    "scope": {
+      "included": ["synthetic finite deterministic comparison"],
+      "excluded": ["real-world mechanism"]
+    },
+    "states": ["L0"],
+    "initialState": "L0",
+    "alphabet": [
+      {
+        "id": "advance",
+        "meaning": "advance hidden state",
+        "permission": "permitted",
+        "cost": {
+          "steps": { "numerator": 1, "denominator": 1 }
+        }
+      },
+      {
+        "id": "reveal",
+        "meaning": "expose hidden state",
+        "permission": "permitted",
+        "cost": {
+          "steps": { "numerator": 1, "denominator": 1 }
+        }
+      }
+    ],
+    "observations": {
+      "L0": { "status": "known", "value": "0" }
+    },
+    "transitions": [
+      { "from": "L0", "input": "advance", "status": "known", "to": "L0" },
+      { "from": "L0", "input": "reveal", "status": "known", "to": "L0" }
+    ]
+  },
+  "rightModel": {
+    "contractVersion": "0.1",
+    "id": "fixture-right",
+    "version": "1",
+    "contentDigest": "UNBOUND",
+    "scope": {
+      "included": ["synthetic finite deterministic comparison"],
+      "excluded": ["real-world mechanism"]
+    },
+    "states": ["R0", "R1", "R2"],
+    "initialState": "R0",
+    "alphabet": [
+      {
+        "id": "advance",
+        "meaning": "advance hidden state",
+        "permission": "permitted",
+        "cost": {
+          "steps": { "numerator": 1, "denominator": 1 }
+        }
+      },
+      {
+        "id": "reveal",
+        "meaning": "expose hidden state",
+        "permission": "permitted",
+        "cost": {
+          "steps": { "numerator": 1, "denominator": 1 }
+        }
+      }
+    ],
+    "observations": {
+      "R0": { "status": "known", "value": "0" },
+      "R1": { "status": "known", "value": "0" },
+      "R2": { "status": "known", "value": "1" }
+    },
+    "transitions": [
+      { "from": "R0", "input": "advance", "status": "known", "to": "R1" },
+      { "from": "R0", "input": "reveal", "status": "known", "to": "R0" },
+      { "from": "R1", "input": "advance", "status": "known", "to": "R1" },
+      { "from": "R1", "input": "reveal", "status": "known", "to": "R2" },
+      { "from": "R2", "input": "advance", "status": "known", "to": "R2" },
+      { "from": "R2", "input": "reveal", "status": "known", "to": "R2" }
+    ]
+  },
+  "expected": {
+    "status": "DISTINGUISHED",
+    "objective": "minimum_steps",
+    "sequence": ["advance", "reveal"],
+    "firstDifference": 2,
+    "mutantExpectedFailure": "A visited set keyed only by left state falsely returns EQUIVALENT."
+  }
+}
