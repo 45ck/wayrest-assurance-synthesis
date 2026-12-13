@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'conformance/python/**'
+      - 'conformance/evidence/science-compiler-v0.3.json'
       - 'fixtures/science-compiler/frontier-v0.3.json'
       - 'schemas/science-frontier-*.json'
       - 'spec/science-compiler/*v0.3.md'
@@ -11,6 +12,7 @@ on:
     branches: [main]
     paths:
       - 'conformance/python/**'
+      - 'conformance/evidence/science-compiler-v0.3.json'
       - 'fixtures/science-compiler/frontier-v0.3.json'
       - 'schemas/science-frontier-*.json'
       - 'spec/science-compiler/*v0.3.md'
@@ -29,5 +31,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Verify source-bound public evidence
+        run: bash conformance/python/verify_frontier_v03_evidence.sh
       - name: Run failure-first frontier conformance
         run: bash conformance/python/verify_frontier_v03.sh
