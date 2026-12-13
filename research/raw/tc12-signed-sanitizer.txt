@@ -1,0 +1,1 @@
+PASS signed-ticket checks (including 64 signature-byte mutations): wrong digest/operation/epoch/expiry/key/signature, unsigned, valid, duplicate, revocation, renewed signature, restart; ephemeral test keys only

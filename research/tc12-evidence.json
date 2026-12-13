@@ -1,0 +1,25 @@
+{
+  "schema": "wayrest.research.evidence.v1",
+  "study": "WEAR-TC-12",
+  "date_sydney": "2026-12-14",
+  "scope": "Synthetic local C++20, SQLite WAL FULL and OpenSSL Ed25519",
+  "production_qualified": false,
+  "formal_tlc_run": false,
+  "claims": [
+    {"id":"TC12-C01","statement":"Single local resource-side receipt and synthetic effect are atomic under the tested SQLite process failures","command":"sh reference/test-durable.sh","status":"passed_bounded_local","evidence":"research/raw/tc12-realm-defect-after.txt"},
+    {"id":"TC12-C02","statement":"Signed wrapper rejects wrong signer, changed context, revoked epoch and tampered signature under pinned-key assumption","command":"sh reference/test-signed.sh","status":"passed_bounded_local","evidence":"research/raw/tc12-full-test-all.txt"},
+    {"id":"TC12-C03","statement":"Generated operation histories agree with an independent sequential reference model in this sample","command":"sh reference/test-differential.sh","status":"passed_sampled_1400","evidence":"research/raw/tc12-full-test-all.txt"},
+    {"id":"TC12-C04","statement":"Atomic small model has no safety counterexample within its declared transition system","command":"sh reference/test-atomicity.sh","status":"passed_15_states","evidence":"research/raw/tc12-full-test-all.txt"},
+    {"id":"TC12-F01","statement":"External-first effect can duplicate after crash","command":"sh reference/test-atomicity.sh","status":"refuted_broken_model","evidence":"research/raw/tc12-full-test-all.txt"},
+    {"id":"TC12-F02","statement":"External-last effect can be lost after commit and crash","command":"sh reference/test-atomicity.sh","status":"refuted_broken_model","evidence":"research/raw/tc12-full-test-all.txt"},
+    {"id":"TC12-F03","statement":"Uncoordinated stores can double-commit","command":"sh reference/test-atomicity.sh","status":"refuted_broken_model","evidence":"research/raw/tc12-full-test-all.txt"},
+    {"id":"TC12-F04","statement":"Old authority snapshot can permit replay","command":"sh reference/test-durable.sh","status":"refuted_broken_assumption","evidence":"research/raw/tc12-realm-defect-after.txt"},
+    {"id":"TC12-F05","statement":"Defective realm check leaks idempotency status across realms","command":"sh reference/test-durable.sh","status":"reproduced_before_and_repaired","before":"research/raw/tc12-realm-defect-before.txt","after":"research/raw/tc12-realm-defect-after.txt"},
+    {"id":"TC12-M01","statement":"Signature bypass mutation triggers expected regression failure","command":"sh reference/test-negative-controls.sh","status":"mutant_rejected","evidence":"research/raw/tc12-full-test-all.txt"},
+    {"id":"TC12-M02","statement":"Epoch bypass mutation triggers expected regression failure","command":"sh reference/test-negative-controls.sh","status":"mutant_rejected","evidence":"research/raw/tc12-full-test-all.txt"},
+    {"id":"TC12-G01","statement":"Official TLC model checking","command":"TLC_JAR=... TLC_SHA256=... sh reference/check-tla.sh","status":"not_run_missing_verified_artifact","evidence":"research/raw/tc12-tlc-status.txt"}
+  ],
+  "assumptions_not_verified": ["authenticated evidence provenance","independent signer private-key control","cryptographic checker qualification","hostile-storage rollback resistance","network partition safety","clock authenticity","trusted power-fail flush","physical outcome correctness","formal implementation refinement","external reviewer qualification"],
+  "quality_gates": {"gpp":"passed","clang":"passed","gcc_static_analyzer":"passed","asan_ubsan":"passed","source_mutations_detected":2},
+  "links": ["https://www.sqlite.org/transactional.html","https://www.rfc-editor.org/rfc/rfc9334.html","https://doi.org/10.1145/3317287.3321612"]
+}

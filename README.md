@@ -32,3 +32,9 @@ No third-party code is included without provenance and licence review. A distrib
 A distinct [C++20 synthetic gate and bounded explicit-state checker](reference/README.md) explore revoked tickets, same-revision policy substitution, expiry, concurrency, rollback and request replay. [Evidence and negative controls](research/continuity-evidence.md) separate tests, model enumeration, TLA+ specification-only work, and unresolved physical trust assumptions. [Additional prior art](research/comparator-audit-2026-12-14.md) includes Cedar, OPA, Sigstore, TUF, Pacti, Tamarin and more.
 
 **No production claim:** no signature checking, trusted time, external monotonic store, physical effects or TLC model-checking is established by these fixtures. A downstream system must not turn a research result into release authority.
+
+## TC-12: state continuity meets real resource boundaries
+
+The [TC-12 experiments](research/tc12-security-case.md) add a SQLite WAL/FULL resource-side synthetic effect, an Ed25519 signature-enforcing wrapper, 20-process contention, forced process exits, a 1,400-step independent differential oracle, deliberate source mutations and small-state counterexamples. [Evidence grades and real-world experiments](research/tc12-validation-ladder.md) distinguish measured process behavior from real authority, power-fail durability, off-host split-brain and physical outcomes.
+
+Run `sh reference/test-all.sh` with a C++20 compiler, SQLite, OpenSSL and POSIX process tools. A separate [TLC gate](reference/check-tla.sh) **requires a pinned, independently approved jar and was not executed locally**. This research is not production middleware or a WEAR certificate.

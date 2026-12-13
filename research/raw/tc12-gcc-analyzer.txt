@@ -1,0 +1,1 @@
+PASS: GCC static analyzer on durable/signed

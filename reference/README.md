@@ -40,3 +40,25 @@ The model files have **not** yet been parsed or checked by TLC in the initial re
 - **Not established:** cryptographic proof, hardware security, physical execution correctness, probabilistic failure rate, certification, code-to-model refinement, or scientific priority.
 
 Sources: [RFC 9334](https://www.rfc-editor.org/rfc/rfc9334.html) (attester/verifier/relying-party separation), [Memoir](https://www.microsoft.com/en-us/research/publication/memoir-practical-state-continuity-for-protected-modules/) (state continuity), [Arguzz, USENIX Security 2026](https://www.usenix.org/conference/usenixsecurity26/presentation/hochrainer) (false assurance inside proof systems), [Wayrest prior-art report WEAR-TC-05](https://docs.google.com/document/d/1wL_ZCN48DVOOx8en2QylV1DF_gMFe-BgKpZryR6zDIo/edit) (comparators).
+
+## TC-12: durable and signed synthetic action boundary
+
+The second experiment deliberately raises the evidence level and then tries to break it.
+
+From the repository root, install C++20 compiler, SQLite 3, OpenSSL 3, POSIX process tools and pkg-config, then run:
+
+```sh
+sh reference/test-all.sh
+```
+
+Components:
+
+- `resource_ledger.hpp`: resource-side SQLite WAL/FULL transaction, fail-closed existing-store opening, explicit one-time bootstrap, persisted revocation, request identity and receipt coupled with a **synthetic** counter effect.
+- `signed_resource.hpp`: OpenSSL Ed25519 verification with a pre-provisioned raw public key and length-delimited canonical signed request; ephemeral signing keys appear only in tests. The direct `Resource` API is a synthetic test fixture, **not** a secure production endpoint.
+- `resource_ledger_test.cpp`: process crashes at staged receipt, staged effect and committed receipt; 20 forked processes; 200 distinct commits; authority-store rollback and split-brain counterexamples.
+- `signed_resource_test.cpp`: wrong key, stale epoch, altered operation, digest and expiry, missing and altered signature.
+- `differential_model.cpp`: separately written sequential state oracle with 1,400 seeded operations and exact state comparison.
+- `atomic_boundary_model.cpp`: independent finite transition explorer. Atomic boundary expected safe; external-first, external-last and replicas expected to give shortest counterexamples.
+- `test-negative-controls.sh`: **runs known-bad code mutations** and requires the precise signature/epoch regression to fail for the expected reason.
+
+Read [TC-12 security case](../research/tc12-security-case.md) and [evidence ladder](../research/tc12-validation-ladder.md). Do **not** claim exactly-once external effects, cross-host consensus, independent hardware, trustworthy time, qualified crypto, or real-world safety. All empirical results are scoped to the local machine and experiment. No production signing keys or customer data are used. External code has not been vendored.

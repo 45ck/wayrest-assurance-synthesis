@@ -1,0 +1,2 @@
+resource_ledger_test: /mnt/data/tc12-development/reference/resource_ledger_test.cpp:39: void test_restart_and_idempotency(): Assertion `r.apply(wrong_realm,13)==Result::Denied' failed.
+Aborted
