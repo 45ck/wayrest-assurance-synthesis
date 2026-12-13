@@ -21,6 +21,12 @@ The initial suite has five test methods, including 240 generated topologies and 
 
 The caller must supply a separately controlled policy and clock. Witness identity, dependency inventory, observation authenticity, complete reports, physical facts and policy correctness are not established by this implementation. Inconsistent and unknown results are not permission. A work-bound result is not infeasibility.
 
+## Science Compiler interoperability draft
+
+The [Science Compiler v0.1 draft](spec/science-compiler/README.md) defines bounded model comparison, `DISTINGUISHED`/`EQUIVALENT`/`INCONCLUSIVE` semantics, typed composition, evidence claim levels, JSON exchange schemas, formal proof obligations and synthetic conformance fixtures.
+
+The draft is a public interoperability target. It does not contain private domain models or observations, and it does not grant scientific, clinical, legal, financial, production or safety authority.
+
 ## Research roadmap
 
 See [research programme](research/roadmap.md) for the remaining mathematical, verification, operational and hardware research. Open questions are not completed capabilities.
