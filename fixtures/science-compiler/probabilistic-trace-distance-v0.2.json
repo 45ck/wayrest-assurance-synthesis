@@ -1,0 +1,88 @@
+{
+  "fixtureVersion": "0.2",
+  "profile": "SCP-TD",
+  "purpose": "Distinguish two finite probabilistic models by exact total variation over complete observation traces.",
+  "alphabet": ["probe"],
+  "leftModel": {
+    "id": "left-quarters",
+    "states": ["start", "A", "B"],
+    "initialState": "start",
+    "observations": {
+      "start": "start",
+      "A": "A",
+      "B": "B"
+    },
+    "transitions": [
+      {
+        "from": "start",
+        "input": "probe",
+        "to": "A",
+        "probability": { "numerator": 3, "denominator": 4 }
+      },
+      {
+        "from": "start",
+        "input": "probe",
+        "to": "B",
+        "probability": { "numerator": 1, "denominator": 4 }
+      },
+      {
+        "from": "A",
+        "input": "probe",
+        "to": "A",
+        "probability": { "numerator": 1, "denominator": 1 }
+      },
+      {
+        "from": "B",
+        "input": "probe",
+        "to": "B",
+        "probability": { "numerator": 1, "denominator": 1 }
+      }
+    ]
+  },
+  "rightModel": {
+    "id": "right-quarters",
+    "states": ["start", "A", "B"],
+    "initialState": "start",
+    "observations": {
+      "start": "start",
+      "A": "A",
+      "B": "B"
+    },
+    "transitions": [
+      {
+        "from": "start",
+        "input": "probe",
+        "to": "A",
+        "probability": { "numerator": 1, "denominator": 4 }
+      },
+      {
+        "from": "start",
+        "input": "probe",
+        "to": "B",
+        "probability": { "numerator": 3, "denominator": 4 }
+      },
+      {
+        "from": "A",
+        "input": "probe",
+        "to": "A",
+        "probability": { "numerator": 1, "denominator": 1 }
+      },
+      {
+        "from": "B",
+        "input": "probe",
+        "to": "B",
+        "probability": { "numerator": 1, "denominator": 1 }
+      }
+    ]
+  },
+  "search": {
+    "objective": "minimum_steps",
+    "threshold": { "numerator": 1, "denominator": 2 },
+    "maxSteps": 1
+  },
+  "expected": {
+    "status": "DISTINGUISHED",
+    "sequence": ["probe"],
+    "totalVariation": { "numerator": 1, "denominator": 2 }
+  }
+}
