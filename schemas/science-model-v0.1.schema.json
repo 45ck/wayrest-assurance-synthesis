@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wayrest.example/spec/science-model-v0.1.schema.json",
+  "title": "Wayrest Science Compiler finite model v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "id",
+    "version",
+    "scope",
+    "states",
+    "initialState",
+    "alphabet",
+    "observations",
+    "transitions"
+  ],
+  "properties": {
+    "contractVersion": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contentDigest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+:[A-Fa-f0-9]+$"
+        },
+        {
+          "const": "UNBOUND"
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["included", "excluded"],
+      "properties": {
+        "included": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "excluded": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "initialState": {
+      "type": "string",
+      "minLength": 1
+    },
+    "alphabet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/intervention" }
+    },
+    "observations": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/knownObservation" },
+          { "$ref": "#/$defs/unknown" }
+        ]
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/transition" }
+    },
+    "interfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ownedState": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "ports": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/port" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonNegativeRational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator"],
+      "properties": {
+        "numerator": { "type": "integer", "minimum": 0 },
+        "denominator": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "positiveRational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator"],
+      "properties": {
+        "numerator": { "type": "integer", "minimum": 1 },
+        "denominator": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "intervention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "permission", "cost"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "meaning": { "type": "string" },
+        "permission": {
+          "enum": ["permitted", "prohibited", "unknown"]
+        },
+        "cost": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/nonNegativeRational" }
+        }
+      }
+    },
+    "knownObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value"],
+      "properties": {
+        "status": { "const": "known" },
+        "value": true
+      }
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": { "const": "unknown" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "input", "status"],
+      "properties": {
+        "from": { "type": "string", "minLength": 1 },
+        "input": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["known", "unknown"] },
+        "to": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "known" } },
+            "required": ["status"]
+          },
+          "then": { "required": ["to"] },
+          "else": { "required": ["reason"] }
+        }
+      ]
+    },
+    "dimension": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": -127,
+        "maximum": 127
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbol", "dimension", "toReference"],
+      "properties": {
+        "symbol": { "type": "string", "minLength": 1 },
+        "dimension": { "$ref": "#/$defs/dimension" },
+        "toReference": { "$ref": "#/$defs/positiveRational" }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain"],
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "cadence": { "$ref": "#/$defs/positiveRational" }
+      }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "direction", "concept", "unit", "clock"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "direction": { "enum": ["input", "output"] },
+        "concept": { "type": "string", "minLength": 1 },
+        "unit": { "$ref": "#/$defs/unit" },
+        "clock": { "$ref": "#/$defs/clock" }
+      }
+    }
+  }
+}
