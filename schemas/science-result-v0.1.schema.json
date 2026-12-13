@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wayrest.example/spec/science-result-v0.1.schema.json",
+  "title": "Wayrest Science Compiler result v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "status",
+    "leftModelDigest",
+    "rightModelDigest",
+    "compilerDigest",
+    "scope",
+    "authority"
+  ],
+  "properties": {
+    "contractVersion": { "const": "0.1" },
+    "status": {
+      "enum": ["DISTINGUISHED", "EQUIVALENT", "INCONCLUSIVE"]
+    },
+    "leftModelDigest": { "$ref": "#/$defs/digest" },
+    "rightModelDigest": { "$ref": "#/$defs/digest" },
+    "compilerDigest": { "$ref": "#/$defs/digest" },
+    "scope": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "authority": {
+      "const": "RESEARCH_ONLY"
+    },
+    "witness": { "$ref": "#/$defs/witness" },
+    "certificate": { "$ref": "#/$defs/certificate" },
+    "inconclusive": { "$ref": "#/$defs/inconclusive" },
+    "independentCheck": {
+      "oneOf": [
+        { "$ref": "#/$defs/digest" },
+        { "const": "NONE" }
+      ]
+    },
+    "residualRisk": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "DISTINGUISHED" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["witness"],
+        "not": {
+          "anyOf": [
+            { "required": ["certificate"] },
+            { "required": ["inconclusive"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "EQUIVALENT" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["certificate"],
+        "not": {
+          "anyOf": [
+            { "required": ["witness"] },
+            { "required": ["inconclusive"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "const": "INCONCLUSIVE" } },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["inconclusive"],
+        "not": {
+          "anyOf": [
+            { "required": ["witness"] },
+            { "required": ["certificate"] }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+:[A-Fa-f0-9]+$"
+    },
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator"],
+      "properties": {
+        "numerator": { "type": "integer", "minimum": 0 },
+        "denominator": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "traceStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "observationStatus"],
+      "properties": {
+        "state": { "type": "string", "minLength": 1 },
+        "observationStatus": { "enum": ["known", "unknown"] },
+        "observation": true,
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objective",
+        "sequence",
+        "cost",
+        "leftTrace",
+        "rightTrace",
+        "firstDifference"
+      ],
+      "properties": {
+        "objective": {
+          "enum": ["first", "minimum_steps", "minimum_cost"]
+        },
+        "sequence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/rational" }
+        },
+        "leftTrace": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/traceStep" }
+        },
+        "rightTrace": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/traceStep" }
+        },
+        "firstDifference": { "type": "integer", "minimum": 0 },
+        "tieBreak": { "type": "string" }
+      }
+    },
+    "statePair": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "string", "minLength": 1 },
+        { "type": "string", "minLength": 1 }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "certificate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reachablePairs",
+        "transitionCompleteness",
+        "observationCompleteness",
+        "alphabetDigest"
+      ],
+      "properties": {
+        "reachablePairs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/statePair" }
+        },
+        "transitionCompleteness": { "const": true },
+        "observationCompleteness": { "const": true },
+        "alphabetDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "unknownReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "model", "state", "reason"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "output",
+            "transition",
+            "contract",
+            "bound",
+            "permission",
+            "evidence"
+          ]
+        },
+        "model": { "type": "string", "minLength": 1 },
+        "state": { "type": "string", "minLength": 1 },
+        "input": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "inconclusive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frontierSequence", "reasons"],
+      "properties": {
+        "frontierSequence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/unknownReason" }
+        },
+        "requiredNextEvidence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
