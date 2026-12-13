@@ -1,0 +1,2 @@
+PASS signed authority: clock outage/expiry/uncertainty, pinned signer roles, authenticated revocation, 64 signature-byte mutations, independent witness detecting coherent tampering
+PASS witness failure: UNKNOWN_EFFECT and no subsequent acceptance

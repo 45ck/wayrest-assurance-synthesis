@@ -62,3 +62,17 @@ Components:
 - `test-negative-controls.sh`: **runs known-bad code mutations** and requires the precise signature/epoch regression to fail for the expected reason.
 
 Read [TC-12 security case](../research/tc12-security-case.md) and [evidence ladder](../research/tc12-validation-ladder.md). Do **not** claim exactly-once external effects, cross-host consensus, independent hardware, trustworthy time, qualified crypto, or real-world safety. All empirical results are scoped to the local machine and experiment. No production signing keys or customer data are used. External code has not been vendored.
+
+## TC-14: what is fixed, and what remains conditional
+
+The first TC-13 audit reproduced four unsafe paths in the TC-12 interface. The current candidate changes the signature-enforcing *research wrapper*, not the untrusted raw SQLite fixture:
+
+- **Time:** `SignedResource::apply` no longer accepts a caller-provided timestamp. It reads a `TimeSource` and denies a missing, malformed, stale or uncertain interval. A real deployment must independently qualify and control this source. No signed clock, clock cross-check, offline time authority or safe drift-correction protocol exists.
+- **Signer:** approver and revoker keys are separate and pinned on first bootstrap. Reopening with a different public key fails while the protected store is intact. There is no approved key-rotation protocol and no independent offline root yet.
+- **Revocation:** the wrapper requires an Ed25519 signature from the separate revocation role, bound to epoch, revision, realm, resource and validity interval. Replays from the old epoch are denied. The underlying `Resource::revoke` remains deliberately exposed to isolated research/tests and must **never** be exposed as a remote endpoint.
+- **Coherent receipt tampering:** a separate `IndependentWitness` checks the exact canonical snapshot of authority state and the receipt history before and after each wrapper call. A test fixture retains that witness outside the SQLite database and detects a modified receipt ID even when SQLite integrity and row counts agree. The test witness is in-memory; it is NOT a remote quorum, durable independent trust root or signed transparency log.
+- **Interrupted witness update:** a committed SQLite effect followed by failed witness update returns `UnknownEffect`. Further requests are denied until independent reconciliation. Availability and automatic recovery are intentionally unproved. This is safer than a false `Applied` success but does not provide atomic cross-resource execution.
+
+**At-most-once applies only to the locally checked synthetic path with the declared trusted clock, signer and witness assumptions.** The raw fixture is not secure; an attacker who can replace both the database and witness or call the raw resource can bypass those assumptions. A caller that controls a fake `TimeSource` can still lie. All physical, remote and customer decisions remain outside the research guarantee.
+
+Run `sh lint/local.sh` to check code, independent bounded models, mutation tests, typed evidence and source hashes; run `sh lint/release.sh` to see the explicit block on external qualifications. This candidate is **not approved for real-world authorization**. The four TC-13 pre-fix traces and the fixed tests are in `research/raw/tc14-*.txt`.

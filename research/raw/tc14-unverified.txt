@@ -1,0 +1,5 @@
+External qualification gate: UNVERIFIED (not attempted as a passing test).
+No qualified independent clock source, offline signer root, durable external witness, signer rotation ceremony, trusted recovery service, proof of implementation refinement, receipt-to-physical-outcome observation, authenticated SLSA builder attestations or independent human reviewer was supplied.
+No shellcheck, clang-tidy, qualified TLC artifact or public vulnerability scan ran in this research environment.
+The reference is deliberately not a production authorization service.
+A static test can detect local syntactic or named regression errors, not establish whole-system safety.

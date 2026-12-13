@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wayrest.example.invalid/schemas/assurance-evidence.v1",
+  "title": "Research assurance evidence record (NOT an authorisation token)",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "project", "candidate_authority", "production_qualified", "source", "claims", "residual_risks"],
+  "properties": {
+    "schema": {"const": "wayrest.assurance.evidence.v1"},
+    "project": {"type": "string", "minLength": 1},
+    "candidate_authority": {"const": "research_only"},
+    "production_qualified": {"const": false},
+    "source": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/artifact"}},
+    "claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}},
+    "residual_risks": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_./-]+$"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "status", "command", "evidence", "assumptions", "limitations", "reviewer_independently_qualified"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{2,127}$"},
+        "kind": {"enum": ["test", "mutation", "model", "formal", "security", "review", "supply_chain", "physical", "tool"]},
+        "status": {"enum": ["passed_local", "counterexample", "unverified", "refuted"]},
+        "command": {"type": "string", "minLength": 1},
+        "evidence": {"$ref": "#/$defs/artifact"},
+        "assumptions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "limitations": {"type": "string", "minLength": 1},
+        "reviewer_independently_qualified": {"const": false}
+      }
+    }
+  }
+}

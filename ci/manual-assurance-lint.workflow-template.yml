@@ -1,0 +1,25 @@
+# This is a DISABLED template, not an active GitHub Actions workflow.
+# Copy into .github/workflows/ only after budget and independent review approval.
+name: research-assurance-lint-manual
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4 # Pin action by FULL reviewed SHA before activation.
+      - name: Install reviewed toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ clang libsqlite3-dev libssl-dev pkg-config golang-go
+      - name: Local research lint
+        run: sh lint/local.sh
+      - name: Explicit release block
+        run: |
+          set +e
+          sh lint/release.sh
+          code=$?
+          test "$code" -eq 3 || exit 1

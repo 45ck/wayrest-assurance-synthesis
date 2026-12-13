@@ -1,0 +1,42 @@
+SCRIPT=test.sh
+12/12 named tests passed; 1500 sequential synthetic commits; 32 concurrent attempts.
+PASS: no duplicate effects in 190 reachable states, 2 requests, max epoch 2, model=anchored
+VIOLATION: request effect applied more than once. Shortest trace:
+  init
+  prepare(0)
+  commit(0)
+  restore-old-local
+  commit(0)
+distinct states visited=89
+SCRIPT=test-durable.sh
+20 concurrent processes: 1 applied, 19 idempotent acknowledgements
+EXPECTED COUNTEREXAMPLE: two independent authoritative replicas each applied the same request (2 effects).
+EXPECTED COUNTEREXAMPLE: rollback of the authority store allowed a duplicate effect.
+PASS: 9 named scenarios, 200 distinct durable commits, three forced process crashes
+SCRIPT=test-signed.sh
+PASS signed authority: clock outage/expiry/uncertainty, pinned signer roles, authenticated revocation, 64 signature-byte mutations, independent witness detecting coherent tampering
+PASS witness failure: UNKNOWN_EFFECT and no subsequent acceptance
+SCRIPT=test-differential.sh
+PASS differential model: 1400 generated stateful steps; 307 unique committed effects; four persistent recoveries
+SCRIPT=test-atomicity.sh
+PASS mode=atomic states=15 no violation under declared transitions
+COUNTEREXAMPLE: mode=external-first effect=2 receipt=0
+  init
+  begin request
+  external effect (not transactional)
+  process crash before external completion
+  begin request
+  external effect (not transactional)
+states=18
+COUNTEREXAMPLE: mode=external-last effect=0 receipt=1
+  init
+  begin request
+  commit receipt first
+  process crash before external completion
+states=9
+COUNTEREXAMPLE: mode=replicas effect=2 receipt=3
+  init
+  replica-A commits request
+  replica-B commits same request
+states=4
+PASS: Clang covered positive and intentionally failing abstract models; GCC covered source mutants

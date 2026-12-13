@@ -10,4 +10,4 @@ sh reference/test-signed.sh
 sh reference/test-differential.sh
 sh reference/test-atomicity.sh
 sh reference/test-negative-controls.sh
-printf 'PASS: TC11 and TC12 local reference gates complete (TLC, hardware and off-host checks not included)\n'
+printf 'PASS: TC11-TC14 local reference gates complete (TLC, hardware and off-host checks not included)\n'

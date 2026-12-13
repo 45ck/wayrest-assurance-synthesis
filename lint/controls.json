@@ -1,0 +1,8 @@
+{
+  "schema": "wayrest.lint.controls.v1",
+  "approved_statuses": ["passed_local", "counterexample", "unverified", "refuted"],
+  "approved_kinds": ["test", "mutation", "model", "formal", "security", "review", "supply_chain", "physical", "tool"],
+  "required_kinds": ["test", "mutation", "model", "formal", "security", "review", "supply_chain", "physical"],
+  "max_candidate_authority": "research_only",
+  "allow_self_certification": false
+}

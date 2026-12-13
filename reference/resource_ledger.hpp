@@ -3,6 +3,7 @@
 // Exactly-once applies ONLY to the synthetic effect inside the SAME SQLite transaction.
 // No cryptographic authentication, trusted clock, physical actuation or off-host quorum.
 #include <sqlite3.h>
+#include <array>
 #include <unistd.h>
 #include <cstdint>
 #include <filesystem>
@@ -26,7 +27,7 @@ struct Ticket {
     bool prechecked; // synthetic assumption, NOT verified by this reference
     std::string realm;
 };
-enum class Result { Applied, AlreadyApplied, Denied };
+enum class Result { Applied, AlreadyApplied, Denied, UnknownEffect };
 enum class OpenMode { ExistingOnly, ExplicitBootstrap };
 enum class CrashPoint { None, AfterReceiptInsert, AfterSyntheticEffect, AfterCommit };
 struct Snapshot { std::int64_t epoch, revision, last_time, sequence, counter; bool quarantined; };
@@ -71,6 +72,7 @@ public:
 
 class Resource {
     sqlite3* db_ = nullptr;
+    OpenMode open_mode_;
     void exec(const char* sql) {
         char* error=nullptr;
         if(sqlite3_exec(db_,sql,nullptr,nullptr,&error)!=SQLITE_OK){
@@ -97,7 +99,7 @@ class Resource {
         return s.sequence==s.counter && s.counter==check.n(0) && s.sequence==check.n(1);
     }
 public:
-    explicit Resource(const std::string& path,const Policy& expected, OpenMode mode=OpenMode::ExistingOnly){
+    explicit Resource(const std::string& path,const Policy& expected, OpenMode mode=OpenMode::ExistingOnly) : open_mode_(mode){
         if(expected.revision<=0 || expected.operations.empty())throw std::invalid_argument("invalid policy");
         safe(expected.resource);
         safe(expected.realm);
@@ -124,6 +126,7 @@ public:
                  " last_time INTEGER NOT NULL, sequence INTEGER NOT NULL, counter INTEGER NOT NULL,"
                  " quarantined INTEGER NOT NULL CHECK(quarantined IN (0,1)))");
             exec("CREATE TABLE IF NOT EXISTS operations(op TEXT PRIMARY KEY NOT NULL)");
+            exec("CREATE TABLE IF NOT EXISTS trusted_keys (role TEXT PRIMARY KEY NOT NULL, public_key TEXT NOT NULL)");
             exec("CREATE TABLE IF NOT EXISTS receipts(id TEXT PRIMARY KEY NOT NULL,resource TEXT NOT NULL,"
                  " op TEXT NOT NULL, digest TEXT NOT NULL, seq INTEGER UNIQUE NOT NULL)");
             Tx tx(*this);
@@ -214,6 +217,50 @@ public:
         }
         Statement q(db_,"UPDATE state SET epoch=epoch+1,last_time=? WHERE singleton=1");q.bind(1,now);q.done();
         tx.commit();return true;
+    }
+    // Stored key pin guards accidental/unauthorised key substitution while the DB is intact.
+    // It does NOT authenticate this store against a hostile administrator or a full rollback.
+    void pin_role(const std::string& role,const std::array<unsigned char,32>& public_key){
+        if(role!="approver" && role!="revoker")throw std::invalid_argument("unrecognised signing role");
+        static constexpr char hex[]="0123456789abcdef";
+        std::string encoded; encoded.reserve(64);
+        for(const auto b:public_key){encoded.push_back(hex[b>>4]);encoded.push_back(hex[b&15]);}
+        Tx tx(*this);
+        Statement q(db_,"SELECT public_key FROM trusted_keys WHERE role=?");q.bind(1,role);
+        if(q.row()){
+            if(q.s(0)!=encoded)throw std::invalid_argument("signing key substitution");
+        }else{
+            if(open_mode_!=OpenMode::ExplicitBootstrap)
+                throw std::invalid_argument("missing signing role: protected rotation required");
+            Statement ins(db_,"INSERT INTO trusted_keys(role,public_key) VALUES(?,?)");
+            ins.bind(1,role);ins.bind(2,encoded);ins.done();
+        }
+        tx.commit();
+    }
+    // Canonical, exact snapshot for a separately controlled witness. Unlike an SQLite
+    // integrity check this contains every receipt identity, value and current authority.
+    // A caller must obtain its expected value from an INDEPENDENT trusted channel.
+    std::string commitment(){
+        std::string out;
+        auto add=[&](const std::string& x){out+=std::to_string(x.size());out+=':';out+=x;};
+        auto s=state();
+        add("Wayrest.Research.ResourceSnapshot.V1");
+        add(std::to_string(s.epoch));add(std::to_string(s.revision));
+        add(std::to_string(s.last_time));add(std::to_string(s.sequence));
+        add(std::to_string(s.counter));add(s.quarantined?"1":"0");
+        Statement identity(db_,"SELECT resource,realm FROM state WHERE singleton=1");
+        if(!identity.row())throw SqliteError("missing authority identity");
+        add(identity.s(0));add(identity.s(1));
+        Statement keys(db_,"SELECT role,public_key FROM trusted_keys ORDER BY role");
+        while(keys.row()){add(keys.s(0));add(keys.s(1));}
+        Statement ops(db_,"SELECT op FROM operations ORDER BY op");
+        while(ops.row())add(ops.s(0));
+        Statement receipts(db_,"SELECT id,resource,op,digest,seq FROM receipts ORDER BY seq");
+        while(receipts.row()){
+            add(receipts.s(0));add(receipts.s(1));add(receipts.s(2));
+            add(receipts.s(3));add(std::to_string(receipts.n(4)));
+        }
+        return out;
     }
     bool inspect_integrity() {
         Statement q(db_,"PRAGMA integrity_check");
