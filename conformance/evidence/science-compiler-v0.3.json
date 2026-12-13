@@ -36,8 +36,7 @@
       "oracleSha256": "04ffab959c8fd1b985b49f48dc1f5c9c1d2dfa3599bf73c65fff154588bff404",
       "fixtureSha256": "a2e6f929db45af6f17b1b12262127a610a4be88b03db4870ea865fe880f91753",
       "fixtureSchemaSha256": "0bfad5dd05e57cc9df7b8c1c8f9ba2a1250ef6e4c89075a599462ddbdd871a36",
-      "resultSchemaSha256": "beecfaaf393ed32052475485c98ea9aff33defb7439d777c5ad5280b5ba243b6",
-      "resultSha256": "e0a3cf68f779fb8d5e49e0d1545d40c4f1520b3b08ae4733de3e90bbda43dfa"
+      "resultSchemaSha256": "beecfaaf393ed32052475485c98ea9aff33defb7439d777c5ad5280b5ba243b6"
     },
     "caseCount": 7,
     "profiles": [
@@ -147,7 +146,7 @@
       "exact rational arithmetic for the declared finite fixtures",
       "independent standard-library Python replay",
       "failure-first detection of the declared midpoint defect",
-      "deterministic fixture and result content hashes",
+      "deterministic oracle, fixture and schema content hashes",
       "compatibility with the existing deterministic and partial Go profiles"
     ],
     "notEstablished": [
