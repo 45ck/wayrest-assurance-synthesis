@@ -26,3 +26,9 @@ The caller must supply a separately controlled policy and clock. Witness identit
 See [research programme](research/roadmap.md) for the remaining mathematical, verification, operational and hardware research. Open questions are not completed capabilities.
 
 No third-party code is included without provenance and licence review. A distribution licence has not yet been selected. Do not rely on these fixtures for production decisions.
+
+## Stateful authority continuity (research, 2026-12-14)
+
+A distinct [C++20 synthetic gate and bounded explicit-state checker](reference/README.md) explore revoked tickets, same-revision policy substitution, expiry, concurrency, rollback and request replay. [Evidence and negative controls](research/continuity-evidence.md) separate tests, model enumeration, TLA+ specification-only work, and unresolved physical trust assumptions. [Additional prior art](research/comparator-audit-2026-12-14.md) includes Cedar, OPA, Sigstore, TUF, Pacti, Tamarin and more.
+
+**No production claim:** no signature checking, trusted time, external monotonic store, physical effects or TLC model-checking is established by these fixtures. A downstream system must not turn a research result into release authority.
