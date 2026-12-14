@@ -1,0 +1,185 @@
+{
+  "fixtureVersion": "0.3",
+  "authority": "RESEARCH_ONLY",
+  "purpose": "Synthetic public interoperability controls for bounded uncertainty, partial observation, adaptive evidence, calibration, hybrid envelopes, mechanism transfer and evidence integrity.",
+  "cases": [
+    {
+      "id": "interval-midpoint-optimism",
+      "profile": "INTERVAL_MDP",
+      "input": {
+        "lower": [{"n": 0, "d": 1}, {"n": 0, "d": 1}],
+        "upper": [{"n": 1, "d": 1}, {"n": 1, "d": 1}],
+        "continuationValues": [{"n": 0, "d": 1}, {"n": 1, "d": 1}]
+      },
+      "expected": {
+        "midpointMutant": "1/2",
+        "minimum": "0",
+        "maximum": "1",
+        "status": "ROBUST_BOUND"
+      }
+    },
+    {
+      "id": "pomdp-hidden-state-leak",
+      "profile": "POMDP",
+      "input": {
+        "prior": [{"n": 1, "d": 2}, {"n": 1, "d": 2}],
+        "terminalLoss": 1,
+        "actions": {
+          "choose0": [0, 1],
+          "choose1": [1, 0]
+        },
+        "probe": {
+          "observations": ["seen0", "seen1"],
+          "likelihoods": [[1, 0], [0, 1]],
+          "cost": 0
+        }
+      },
+      "expected": {
+        "hiddenStateLeakMutantRisk": "0",
+        "oneStepBeliefRisk": "1/2",
+        "twoStepProbeRisk": "0",
+        "firstAction": "probe"
+      }
+    },
+    {
+      "id": "adaptive-greedy-reversal",
+      "profile": "ADAPTIVE_EXPERIMENT",
+      "input": {
+        "hypotheses": ["h0", "h1", "h2", "h3", "h4", "h5"],
+        "prior": [
+          {"n": 1, "d": 6}, {"n": 1, "d": 6}, {"n": 1, "d": 6},
+          {"n": 1, "d": 6}, {"n": 1, "d": 6}, {"n": 1, "d": 6}
+        ],
+        "wrongDecisionLoss": 60,
+        "experiments": {
+          "A-immediate": {
+            "cost": 5,
+            "outcomes": ["pair", "h1", "h2", "pair", "h4", "h5"]
+          },
+          "B-branch": {
+            "cost": 0,
+            "outcomes": ["left", "left", "left", "right", "right", "right"]
+          },
+          "C-left": {
+            "cost": 0,
+            "outcomes": ["x", "c1", "c2", "x", "x", "x"]
+          },
+          "D-right": {
+            "cost": 0,
+            "outcomes": ["y", "y", "y", "y", "d4", "d5"]
+          }
+        }
+      },
+      "expected": {
+        "oneStageChoice": "A-immediate",
+        "oneStageLoss": "15",
+        "twoStageChoice": "B-branch",
+        "twoStageLoss": "0",
+        "leftBranch": "C-left",
+        "rightBranch": "D-right"
+      }
+    },
+    {
+      "id": "conformal-worst-group",
+      "profile": "CONFORMAL",
+      "input": {
+        "alpha": {"n": 1, "d": 10},
+        "scores": [
+          {"group": "majority", "value": 1}, {"group": "majority", "value": 1},
+          {"group": "majority", "value": 1}, {"group": "majority", "value": 1},
+          {"group": "majority", "value": 1}, {"group": "majority", "value": 1},
+          {"group": "majority", "value": 1}, {"group": "majority", "value": 1},
+          {"group": "majority", "value": 1}, {"group": "majority", "value": 1},
+          {"group": "majority", "value": 1}, {"group": "majority", "value": 1},
+          {"group": "majority", "value": 1}, {"group": "majority", "value": 1},
+          {"group": "majority", "value": 1}, {"group": "majority", "value": 1},
+          {"group": "majority", "value": 1}, {"group": "majority", "value": 1},
+          {"group": "majority", "value": 1},
+          {"group": "minority", "value": 100}
+        ]
+      },
+      "expected": {
+        "pooledRadius": "1",
+        "pooledCoverage": "19/20",
+        "minorityCoverage": "0",
+        "minorityConditionalRadius": "UNBOUNDED",
+        "audit": "ABSTAIN"
+      }
+    },
+    {
+      "id": "hybrid-envelope-overlap",
+      "profile": "HYBRID_ENVELOPE",
+      "input": {
+        "initial": [{"lower": 0, "upper": 0}],
+        "matrix": [[1]],
+        "offset": [0],
+        "disturbance": [{"lower": 0, "upper": 2}],
+        "unsafe": {"dimension": 0, "operator": ">=", "threshold": {"n": 3, "d": 2}}
+      },
+      "expected": {
+        "reachableLower": "0",
+        "reachableUpper": "2",
+        "midpointMutant": "SAFE",
+        "envelope": "UNKNOWN"
+      }
+    },
+    {
+      "id": "mechanism-transfer-gates",
+      "profile": "MECHANISM",
+      "input": {
+        "targetDimension": "L",
+        "candidates": [
+          {"id": "a-overfit", "dimension": "L", "formula": "x+x*z", "complexity": 5},
+          {"id": "b-wrong-dimension", "dimension": "L*T", "formula": "x*t", "complexity": 3},
+          {"id": "c-transfer", "dimension": "L", "formula": "x", "complexity": 1}
+        ],
+        "observations": [
+          {"split": "TRAINING", "x": 2, "z": 0, "t": 1, "output": 2},
+          {"split": "HOLDOUT", "x": 3, "z": 1, "t": 2, "output": 3},
+          {"split": "INTERVENTION", "x": 5, "z": 2, "t": 4, "output": 5}
+        ],
+        "maximumError": 0
+      },
+      "expected": {
+        "trainingOnlyMutant": "a-overfit",
+        "selected": "c-transfer",
+        "rejected": ["a-overfit", "b-wrong-dimension"]
+      }
+    },
+    {
+      "id": "provenance-and-transfer-drift",
+      "profile": "PROVENANCE_TRANSFER",
+      "input": {
+        "sha256Vector": {"content": "abc", "digest": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"},
+        "output": "{\"y\":2}",
+        "tamperedOutput": "{\"y\":3}",
+        "projection": {
+          "states": ["failure", "hidden", "success"],
+          "actions": ["act", "probe"],
+          "observations": ["negative", "positive"],
+          "terminalFailures": ["failure"]
+        },
+        "driftedProjection": {
+          "states": ["failure", "hidden", "success"],
+          "actions": ["act"],
+          "observations": ["negative", "positive"],
+          "terminalFailures": ["failure"]
+        },
+        "domains": ["physiology", "viewer-attention", "economics", "software"]
+      },
+      "expected": {
+        "sha256Vector": "PASS",
+        "oneByteTamper": "DETECTED",
+        "sharedSemanticDigest": true,
+        "semanticDrift": "DETECTED",
+        "authority": "RESEARCH_ONLY"
+      }
+    }
+  ],
+  "limits": [
+    "Synthetic bounded software semantics only",
+    "No empirical calibration or authentic domain transfer",
+    "No general nonlinear physical fidelity",
+    "No clinical, legal, financial, ethical or production authority"
+  ]
+}

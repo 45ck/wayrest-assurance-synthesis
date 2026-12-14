@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wayrest.example/schemas/science-frontier-fixture-v0.3.schema.json",
+  "title": "Science Compiler public frontier fixture v0.3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fixtureVersion", "authority", "purpose", "cases", "limits"],
+  "properties": {
+    "fixtureVersion": {"const": "0.3"},
+    "authority": {"const": "RESEARCH_ONLY"},
+    "purpose": {"type": "string", "minLength": 1},
+    "cases": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {"$ref": "#/$defs/case"}
+    },
+    "limits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["n", "d"],
+      "properties": {
+        "n": {"type": "integer"},
+        "d": {"type": "integer", "minimum": 1}
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "profile", "input", "expected"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "profile": {
+          "enum": [
+            "INTERVAL_MDP",
+            "POMDP",
+            "ADAPTIVE_EXPERIMENT",
+            "CONFORMAL",
+            "HYBRID_ENVELOPE",
+            "MECHANISM",
+            "PROVENANCE_TRANSFER"
+          ]
+        },
+        "input": {"type": "object", "minProperties": 1},
+        "expected": {"type": "object", "minProperties": 1}
+      }
+    }
+  }
+}
