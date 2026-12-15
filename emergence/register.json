@@ -1,0 +1,17 @@
+[
+  {
+    "id": "DISC-001",
+    "issue": 6,
+    "question": "When do additional witnesses reduce the reliability of a conclusion?",
+    "test": "Hold witness count fixed and vary shared evidence roots. Compare dependency-aware decisions with brute force on small graphs.",
+    "decision": "Assess witness independence",
+    "unit": "fault-domain topology",
+    "base": "direct exhaustive enumeration",
+    "metric": "unsupported conclusions",
+    "stop": "Combining witnesses that share an origin changes an unknown into support.",
+    "use": "Select independent evidence first and measure unsupported conclusions per review budget.",
+    "grade": 0,
+    "status": "proposed",
+    "evidence": {}
+  }
+]

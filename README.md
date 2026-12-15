@@ -32,3 +32,9 @@ The draft is a public interoperability target. It does not contain private domai
 See [research programme](research/roadmap.md) for the remaining mathematical, verification, operational and hardware research. Open questions are not completed capabilities.
 
 No third-party code is included without provenance and licence review. A distribution licence has not yet been selected. Do not rely on these fixtures for production decisions.
+
+## Emergent properties
+
+**When do additional witnesses reduce the reliability of a conclusion?** [DISC-001 · #6](https://github.com/45ck/wayrest-assurance-synthesis/issues/6) is an open research question. Hold witness count fixed and vary shared evidence roots. Compare dependency-aware decisions with brute force on small graphs.
+
+Select independent evidence first and measure unsupported conclusions per review budget. See the [discovery protocol](emergence/README.md) and [evidence register](emergence/register.json).
