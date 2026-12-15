@@ -33,6 +33,14 @@ See [research programme](research/roadmap.md) for the remaining mathematical, ve
 
 No third-party code is included without provenance and licence review. A distribution licence has not yet been selected. Do not rely on these fixtures for production decisions.
 
+## Research purpose
+
+This project separates two questions. **What explains the behaviour, and where does that explanation fail?** A reproducible finding, including a null result, has scientific value even without an immediate application.
+
+**Who benefits, and who can retain that value?** Follow the evidence across industries. Treat software as one possible tool. Demand for it can grow, shift to a service or disappear. The evidence can justify changing the business model or pursuing no opportunity.
+
+When dependent witnesses overstate confidence, compare collecting another witness with finding one independent source. A counterexample can justify narrowing the claim.
+
 ## Emergent properties
 
 **When do additional witnesses reduce the reliability of a conclusion?** [DISC-001 · #6](https://github.com/45ck/wayrest-assurance-synthesis/issues/6) is an open research question. Hold witness count fixed and vary shared evidence roots. Compare dependency-aware decisions with brute force on small graphs.
